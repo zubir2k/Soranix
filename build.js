@@ -10,6 +10,8 @@ const OUT = path.join(ROOT, 'release', 'Soranix');
 const DIST = path.join(ROOT, 'node_modules', 'electron', 'dist');
 const RCEDIT = path.join(ROOT, 'node_modules', 'rcedit', 'bin', 'rcedit-x64.exe');
 const APP_FILES = ['main.js', 'preload.js', 'index.html', 'app.js', 'ytm.js', 'navidrome.js', 'navidrome-main.js', 'plex.js', 'plex-main.js', 'ytm-bridge.js', 'ytm-preload.js', 'eq-frame.js', 'spw-preload.js', 'skin.js', 'versions.js', 'style.css', 'manifest.json', 'downloads.js', 'import-dl.js', 'spf.js', 'local.js', 'local-tags.js', 'chat.js'];
+const PORTABLE = process.argv.includes('--portable');
+const SKIP_VMP = process.argv.includes('--skip-vmp');
 const pkg = require('./package.json');
 
 const step = s => console.log('\n== ' + s);
@@ -51,12 +53,23 @@ execFileSync(RCEDIT, [path.join(OUT, 'Soranix.exe'),
   '--set-file-version', pkg.version, '--set-product-version', pkg.version,
 ], { stdio: 'inherit' });
 
+if (PORTABLE) {
+  step('Enabling portable data folder');
+  fs.mkdirSync(path.join(OUT, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'portable.txt'), 'Portable mode enabled: Soranix stores logins and settings in .\\data\\\n');
+}
+
 step('Signing for protected playback (castLabs EVS)');
 // must come last: any change to the exe after this breaks the signature
 // (SORANIX_UNSIGNED=1: set only by build-windows.yml when the EVS secrets are missing)
-if (process.env.SORANIX_UNSIGNED === '1')
-  console.warn('::warning::VMP signing SKIPPED (no castLabs EVS account set): Spotify will not play in this Windows build');
-else
-  execFileSync('python', ['-m', 'castlabs_evs.vmp', '-n', 'sign-pkg', OUT], { stdio: 'inherit' });
+if (SKIP_VMP || process.env.SORANIX_UNSIGNED === '1') {
+  console.warn('::warning::VMP signing SKIPPED: Spotify will not play in this Windows build');
+} else {
+  try {
+    execFileSync('python', ['-m', 'castlabs_evs.vmp', '-n', 'sign-pkg', OUT], { stdio: 'inherit' });
+  } catch (e) {
+    console.warn('Warning: castLabs EVS VMP signing failed or is not configured (' + e.message + '). Continuing unsigned (Spotify Premium DRM will not play).');
+  }
+}
 
 console.log('\nDone: ' + path.join(OUT, 'Soranix.exe'));

@@ -21,6 +21,15 @@ const IS_MAC = process.platform === 'darwin';
 const IS_LINUX = process.platform === 'linux';
 // what starts Soranix again (an AppImage runs from a temporary folder that's gone once it closes)
 const APP_EXE = process.env.APPIMAGE || process.execPath;
+// Portable mode: if a "data" folder or "portable.txt" sits next to the executable (or SORANIX_PORTABLE=1),
+// keep all logins, cache, and settings inside that "data" folder instead of %APPDATA%\Soranix.
+(() => {
+  const exeDir = path.dirname(APP_EXE);
+  const dataDir = path.join(exeDir, 'data');
+  if (process.env.SORANIX_PORTABLE === '1' || fs.existsSync(dataDir) || fs.existsSync(path.join(exeDir, 'portable.txt'))) {
+    try { fs.mkdirSync(dataDir, { recursive: true }); app.setPath('userData', dataDir); } catch {}
+  }
+})();
 const ICON = path.join(ROOT, 'icons', IS_WIN ? 'soranix.ico' : 'icon-512.png');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
