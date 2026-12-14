@@ -2461,6 +2461,7 @@ function settingsItems() {
     { label: 'Song popup (cover and name in the screen corner when the song changes)', check: LS.get('songPopup', false), disabled: !window.desktop?.songPopup, fn: () => setSongExtra('songPopup', !LS.get('songPopup', false), LS.get('songPopup', false) ? 'SONG POPUP: OFF' : 'SONG POPUP: ON') },
     { label: 'Resume where you left off (Play picks up the last song at the same second)', check: LS.get('resume', false), fn: () => { const on = !LS.get('resume', false); LS.set('resume', on); if (!on) { LS.del('resumeAt'); S.cue = null; } else resumeTick(true); showMsg(on ? 'RESUME: ON' : 'RESUME: OFF', 2000); } },
     { label: 'Sound output' + (LS.get('audioOut', '') ? ': ' + LS.get('audioOut', '') : ': system default'), disabled: !window.desktop?.audioOut, sub: audioOutItems },
+    { label: 'Cast to Chromecast' + (typeof CAST !== 'undefined' && CAST.on ? ': ' + CAST.name : ''), disabled: !window.desktop?.cast || typeof castMenuItems !== 'function', sub: () => castMenuItems() },
     { label: 'Startup sound' + (LS.get('startSound', false) && LS.get('startSoundName', '') ? ': ' + LS.get('startSoundName', '') : ': off'), disabled: !window.desktop?.startupSound, sub: startupSoundItems },
     { label: `Global hotkeys (${keyName(GK.got.toggle) || 'Ctrl+Alt+Space'}, Ctrl+Alt+arrows), also in games`, check: LS.get('globalKeys', false), disabled: !window.desktop?.globalKeys, fn: () => setGlobalKeys(!LS.get('globalKeys', false)) },
     { label: 'Song covers in the library lists', check: rowArt(), fn: () => setRowArt(!rowArt()) },

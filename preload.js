@@ -49,6 +49,9 @@ contextBridge.exposeInMainWorld('desktop', {
   pxapi: (fn, args) => ipcRenderer.invoke('pxapi', fn, args || []),
   // Radio Browser (radio-main.js)
   rbapi: (fn, args) => ipcRenderer.invoke('rbapi', fn, args || []),
+  // Chromecast (cast-main.js)
+  cast: (fn, args) => ipcRenderer.invoke('cast', fn, args || []),
+  onCast: cb => ipcRenderer.on('cast-event', (_e, m) => cb(m)),
   // Pandora (pandora-main.js)
   pdapi: (fn, args) => ipcRenderer.invoke('pdapi', fn, args || []),
   // Discord: the "Listening to ..." activity (app id of the service, and what to show; none = off)
